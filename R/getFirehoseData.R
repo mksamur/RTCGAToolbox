@@ -342,7 +342,18 @@
   }
 }
 
-#' @importFrom utils download.file untar
+## Download an archive, allowing at least an hour: R's default 'timeout' of
+## 60 seconds is for the whole transfer, too short for archives of hundreds of
+## megabytes. A longer timeout set by the user is kept.
+#' @importFrom utils download.file
+.downloadArchive <- function(url, destfile, minTimeout = 3600) {
+    opts <- options(timeout = max(minTimeout, getOption("timeout")))
+    on.exit(options(opts))
+    download.file(url = url, destfile = destfile, method = "auto",
+        quiet = FALSE, mode = "wb")
+}
+
+#' @importFrom utils untar
 .exportFiles <- function(fileLink, dataset, fileExt, searchName,subSearch=FALSE,
     exportName, manifest=FALSE, destdir=destdir, forceDownload=FALSE, runDate)
 {
@@ -354,8 +365,7 @@
   destfile <- file.path(destdir, paste0(runDate,"-",dataset,exportName))
 
   if (forceDownload || !file.exists(destfile)) {
-    download.file(url=fileLink, destfile=tcgafile, method="auto",
-        quiet = FALSE, mode = "wb")
+    .downloadArchive(fileLink, tcgafile)
     fileList <- untar(tcgafile, list = TRUE)
     fullList <- paste(destdir, fileList, sep = "/")
     if (any(nchar(fullList) > 259) && identical(.Platform$OS.type, "windows"))
@@ -461,7 +471,9 @@
 #' @param destdir Directory in which to store the resulting downloaded file.
 #'   Defaults to a cache directory given by `RTCGAToolbox:::.setCache()`.
 #' @param fileSizeLimit Files that are larger than set value (megabyte) won't be
-#'   downloaded (Default: 500)
+#'   downloaded (Default: 500). Each download is allowed at least one hour;
+#'   for slower connections, set a longer limit in seconds, e.g.,
+#'   `options(timeout = 7200)`.
 #' @param getUUIDs Deprecated. Logical (default FALSE). The barcode to UUID
 #'   service it used was retired; `TRUE` gives a warning and is ignored. See
 #'   [RTCGAToolbox-deprecated].
@@ -808,8 +820,7 @@ getFirehoseData <- function(dataset, runDate="20160128", gistic2Date="20160128",
             "-Mutations-AllSamples.txt")
         if (ctx[["forceDownload"]] || !file.exists(allsampsfile)) {
             tarfile <- file.path(destdir, paste0(dataset, "-Mutation.tar.gz"))
-            download.file(url = paste0(ctx[["url"]], ii), destfile = tarfile,
-                method = "auto", quiet = FALSE, mode = "wb")
+            .downloadArchive(paste0(ctx[["url"]], ii), tarfile)
             fileList <- untar(tarfile, list = TRUE)
             fileList <- fileList[!grepl("MANIFEST.txt", fileList)]
             untar(tarfile, files = fileList, exdir = destdir)
@@ -845,8 +856,7 @@ getFirehoseData <- function(dataset, runDate="20160128", gistic2Date="20160128",
         if (ctx[["forceDownload"]] ||
             !file.exists(cached("all_thresholded.by_genes.txt"))) {
             fileLoc <- file.path(destdir, paste0(dataset, "-Gistic2.tar.gz"))
-            download.file(url = paste0(ctx[["url"]], ii), destfile = fileLoc,
-                method = "auto", quiet = FALSE, mode = "wb")
+            .downloadArchive(paste0(ctx[["url"]], ii), fileLoc)
             tabs <- list()
             for (f in names(files)) {
                 fileList <- untar(fileLoc, list = TRUE)

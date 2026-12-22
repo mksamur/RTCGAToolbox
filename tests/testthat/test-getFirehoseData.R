@@ -55,6 +55,35 @@ test_that("listing URLs follow the Firehose layout", {
     ))
 })
 
+test_that("downloads get at least an hour, or the user's longer timeout", {
+    seen <- NULL
+    local_mocked_bindings(download.file = function(url, destfile, ...) {
+        seen <<- c(seen, getOption("timeout"))
+        if (grepl("fail", url)) stop("download failed")
+        invisible(0L)
+    }, .package = "RTCGAToolbox")
+    withr::local_options(timeout = 60)
+    ns$.downloadArchive("https://example.org/a.tar.gz", "a.tar.gz")
+    expect_equal(getOption("timeout"), 60)
+    ## the option is restored after a failed download too
+    expect_error(ns$.downloadArchive("https://example.org/fail", "a.tar.gz"),
+        "download failed")
+    expect_equal(getOption("timeout"), 60)
+    options(timeout = 7200)
+    ns$.downloadArchive("https://example.org/a.tar.gz", "a.tar.gz")
+    expect_equal(getOption("timeout"), 7200)
+    expect_equal(seen, c(3600, 3600, 7200))
+})
+
+test_that("every archive is downloaded with the longer timeout", {
+    cnt <- local_fake_firehose(fh)
+    dest <- withr::local_tempdir()
+    withr::local_options(timeout = 60)
+    fetch(all_types, dest)
+    expect_length(cnt$downloads, 15L)
+    expect_equal(cnt$timeouts, rep(3600, 15L))
+})
+
 test_that("each data type downloads exactly its archive (no decoys)", {
     cnt <- local_fake_firehose(fh)
     dest <- withr::local_tempdir()

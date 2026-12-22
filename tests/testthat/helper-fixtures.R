@@ -342,6 +342,7 @@ local_fake_firehose <- function(fh, env = parent.frame()) {
         .checkFileSize = function(dataURL, fileSizeLimit) TRUE,
         download.file = function(url, destfile, ...) {
             counter$downloads <- c(counter$downloads, url)
+            counter$timeouts <- c(counter$timeouts, getOption("timeout"))
             src <- if (grepl("analyses__", url, fixed = TRUE)) fh$ana else fh$std
             stopifnot(file.copy(file.path(src, basename(url)), destfile,
                 overwrite = TRUE))

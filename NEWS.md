@@ -38,6 +38,10 @@ ignored. Use `TCGAutils::barcodeToUUID()` instead; see
 
 ### Bug fixes and minor improvements
 
+* `getFirehoseData()` allows at least one hour for each download. R's
+default limit of 60 seconds could interrupt large files, e.g., methylation
+data. A longer limit set with `options(timeout = )` is respected.
+
 * `getFirehoseData(miRNASeqGene = TRUE, miRNASeqGeneType = "cross-mapped")`
 now returns a logical matrix (`TRUE` where the Firehose file has `Y`, i.e.
 reads of the miRNA also mapped to other miRNAs). The column holds Y/N flags,

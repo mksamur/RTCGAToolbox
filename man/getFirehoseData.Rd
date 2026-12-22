@@ -116,7 +116,9 @@ before are read from \code{destdir}. Either way, the same data are returned.}
 Defaults to a cache directory given by \code{RTCGAToolbox:::.setCache()}.}
 
 \item{fileSizeLimit}{Files that are larger than set value (megabyte) won't be
-downloaded (Default: 500)}
+downloaded (Default: 500). Each download is allowed at least one hour;
+for slower connections, set a longer limit in seconds, e.g.,
+\code{options(timeout = 7200)}.}
 
 \item{getUUIDs}{Deprecated. Logical (default FALSE). The barcode to UUID
 service it used was retired; \code{TRUE} gives a warning and is ignored. See
