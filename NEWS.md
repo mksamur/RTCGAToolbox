@@ -137,6 +137,10 @@ the peak names (e.g., `Amplification Peak  1`) instead of row indices; and
 peaks that share the same limits are no longer dropped.
 * Clinical data with a single patient now come back as one row; the
 values were previously spread over one row per attribute.
+* `getFirehoseData(GISTIC = TRUE)` downloads the GISTIC archive again when
+any of its three cached files is missing, e.g., after an interrupted call.
+Previously only the thresholded file was checked, so later calls failed until
+`forceDownload = TRUE` was used.
 * `getFirehoseData(GISTIC = TRUE)` now rejects a `gistic2Date` that is
 not one of `getFirehoseAnalyzeDates()` before downloading anything.
 * `makeSummarizedExperimentFromGISTIC()` works with single-sample data.

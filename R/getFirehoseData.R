@@ -862,8 +862,8 @@ getFirehoseData <- function(dataset, runDate="20160128", gistic2Date="20160128",
     readGISTIC <- function(f) fread(f, header = TRUE,
         colClasses = "character", data.table = FALSE)
     .lastOrNULL(.forArchives(links, ctx, function(ii) {
-        if (ctx[["forceDownload"]] ||
-            !file.exists(cached("all_thresholded.by_genes.txt"))) {
+        ## an interrupted call can leave only some of the files
+        if (ctx[["forceDownload"]] || !all(file.exists(cached(files)))) {
             fileLoc <- file.path(destdir, paste0(dataset, "-Gistic2.tar.gz"))
             .downloadArchive(paste0(ctx[["url"]], ii), fileLoc)
             tabs <- list()

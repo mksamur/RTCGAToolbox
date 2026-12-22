@@ -309,6 +309,27 @@ test_that("getUUIDs = TRUE is deprecated and ignored", {
     expect_no_warning(quiet(do.call(getFirehoseData, args)))
 })
 
+test_that("an incomplete GISTIC cache is downloaded again", {
+    cnt <- local_fake_firehose(fh)
+    dest <- withr::local_tempdir()
+    x <- fetch("GISTIC", dest)
+    gfiles <- list.files(dest)
+    expect_length(gfiles, 3L)
+    expect_length(cnt$downloads, 1L)
+    ## each file missing in turn, as after an interrupted call
+    for (i in seq_along(gfiles)) {
+        file.remove(file.path(dest, gfiles[[i]]))
+        y <- fetch("GISTIC", dest)
+        expect_identical(y@GISTIC, x@GISTIC, info = gfiles[[i]])
+        expect_length(cnt$downloads, 1L + i)
+        expect_setequal(list.files(dest), gfiles)
+    }
+    ## the complete cache is reused
+    y <- fetch("GISTIC", dest)
+    expect_identical(y@GISTIC, x@GISTIC)
+    expect_length(cnt$downloads, 1L + length(gfiles))
+})
+
 test_that("CNACGH cache files are named by platform, not position", {
     ## BUG-08: with 'CNACGH-<n>.txt', adding the MSKCC archive (listed
     ## first) would have matched a cached HMS file to the MSKCC archive
