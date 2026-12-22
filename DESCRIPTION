@@ -41,9 +41,7 @@ Imports:
     utils
 Suggests:
     BiocStyle,
-    Homo.sapiens,
     knitr,
-    readr,
     rmarkdown,
     testthat (>= 3.0.0),
     withr
