@@ -152,6 +152,11 @@ an obscure internal error. Equivalent labels (`37`, `GRCh37`, `hg19`) are
 treated as one build.
 * `getFirehoseData(clinical = TRUE)` no longer returns the
 `Composite Element REF` column, which only repeated the word "value".
+* `getFirehoseData(Mutation = TRUE)` no longer leaves a truncated cache file
+when it is interrupted while writing the combined table. Later calls read
+such a file as if it were complete, so mutations could be silently missing.
+If an earlier download may have been interrupted, use `forceDownload = TRUE`
+once to replace the cached file.
 * `getFirehoseData(Mutation = TRUE)` stacks per-sample MAF files with
 different columns by column name (missing columns are `NA`) and keeps file
 order. Previously they were combined with `merge()`, a join on all shared

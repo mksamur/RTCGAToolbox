@@ -839,8 +839,12 @@ getFirehoseData <- function(dataset, runDate="20160128", gistic2Date="20160128",
             unlink(file.path(destdir, dirname(fileList[[1L]])),
                 recursive = TRUE)
             file.remove(tarfile)
-            write.table(retMutations, file = allsampsfile, sep = "\t",
+            ## renamed once complete: an interrupted write must not leave a
+            ## truncated file that later calls would read as the whole table
+            partfile <- paste0(allsampsfile, ".part")
+            write.table(retMutations, file = partfile, sep = "\t",
                 row.names = FALSE, quote = FALSE)
+            file.rename(from = partfile, to = allsampsfile)
         } else {
             retMutations <- fread(allsampsfile, header = TRUE,
                 colClasses = "character", data.table = FALSE)

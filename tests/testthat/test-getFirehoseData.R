@@ -330,6 +330,33 @@ test_that("an incomplete GISTIC cache is downloaded again", {
     expect_length(cnt$downloads, 1L + length(gfiles))
 })
 
+test_that("an interrupted write does not leave a truncated Mutation cache", {
+    cnt <- local_fake_firehose(fh)
+    dest <- withr::local_tempdir()
+    ref <- fetch("Mutation", withr::local_tempdir())
+    expect_gt(nrow(ref@Mutation), 1L)
+    interrupted <- function(...) {
+        local_mocked_bindings(write.table = function(x, file, ...) {
+            utils::write.table(x[1L, ], file, ...)
+            stop("interrupted")
+        }, .package = "RTCGAToolbox")
+        expect_error(fetch("Mutation", dest, ...), "interrupted")
+    }
+    interrupted()
+    ## the next call downloads again and returns every mutation
+    n <- length(cnt$downloads)
+    x <- fetch("Mutation", dest)
+    expect_identical(x@Mutation, ref@Mutation)
+    expect_length(cnt$downloads, n + 1L)
+    expect_identical(list.files(dest), "20160128-ACC-Mutations-AllSamples.txt")
+    ## a complete cache survives an interrupted forceDownload
+    interrupted(forceDownload = TRUE)
+    n <- length(cnt$downloads)
+    x <- fetch("Mutation", dest)
+    expect_identical(dim(x@Mutation), dim(ref@Mutation))
+    expect_length(cnt$downloads, n)
+})
+
 test_that("CNACGH cache files are named by platform, not position", {
     ## BUG-08: with 'CNACGH-<n>.txt', adding the MSKCC archive (listed
     ## first) would have matched a cached HMS file to the MSKCC archive
