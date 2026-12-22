@@ -1,0 +1,23 @@
+# R CMD check and BiocCheck in the Bioconductor container, from
+# https://github.com/Bioconductor/workflows (ci.yml template), with an HTML
+# test coverage report saved as an artifact of each run. Use its workflow
+# generator to add Codecov or other options:
+# https://bioconductor.github.io/workflows/
+name: Bioconductor CI
+
+on:
+  push:
+    branches: [ devel, RELEASE_* ]
+  pull_request:
+    branches: [ devel, RELEASE_* ]
+  workflow_dispatch:
+
+jobs:
+  bioccheck:
+    permissions:
+      contents: read
+    uses: bioconductor/workflows/.github/workflows/bioccheck.yml@main
+    with:
+      rcmdcheck_error_on: 'warning'
+      enable_pkgdown: false
+      enable_coverage_report: true

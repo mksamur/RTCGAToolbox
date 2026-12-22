@@ -3,5 +3,5 @@
 .gitignore
 .Rhistory
 ^.*\.txt$
-^\.travis\.yml$
+^\.github$
 ^dev$
