@@ -107,12 +107,17 @@ alignment).
 - [x] BUG-07: gistic2Date validation.
 - [x] BUG-09 (junk column, patient barcodes), BUG-12, BUG-13, BUG-16, BUG-20, BUG-25, BUG-28.
 
+### Release version
+Major version bump, following the Bioconductor version numbering guidelines:
+2.99.z in devel, which the Bioconductor team bumps to 3.0.0 in the 3.25
+release (3.1.0 in devel). Keep incrementing z with each push to devel.
+
 ### Phase 4 — removals (Bioc index check first) and API decisions
 - [x] Remove dead internals.
 - [x] Deprecate `getUUIDs` (BUG-15).
 - [ ] `getUUIDs` deprecation cycle. This work reaches Bioconductor after
       the 3.24 release (RTCGAToolbox 2.44.0 ships without it), so:
-      deprecated in 3.25 (2.46.0); defunct in 3.26 (2.48.0): pass
+      deprecated in 3.25 (3.0.0); defunct in 3.26 (3.2.0): pass
       `cycle = "defunct"` to `.lifeCycleArg()` and remove `.barcodeUUID`,
       the RJSONIO import and `RCurl::getURL`; argument removed in 3.27.
 - [x] BUG-30: platform-named cache files for the other list slots.
