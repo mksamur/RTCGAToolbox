@@ -85,6 +85,20 @@ test_that(".checkFileSize compares content-length (bytes) to a MB limit", {
     expect_true(ns$.checkFileSize("http://x", 2.5))
 })
 
+test_that(".checkFileSize tries the download when the size is unknown", {
+    ## same header class as a real response (case-insensitive names)
+    hdrs <- httr::insensitive(list(`Content-Type` = "application/x-gzip"))
+    local_mocked_bindings(HEAD = function(url, ...) list(headers = hdrs),
+        .package = "httr")
+    msgs <- capture_messages(res <- ns$.checkFileSize("http://x", 2))
+    expect_true(res)
+    expect_match(paste(msgs, collapse = ""), "size not reported")
+    ## the limit still applies when the server does send the size
+    hdrs <- httr::insensitive(list(`Content-Length` = "2500000"))
+    expect_false(quiet(ns$.checkFileSize("http://x", 2)))
+    expect_true(ns$.checkFileSize("http://x", 3))
+})
+
 test_that(".setCache creates and returns the cache directory", {
     d <- file.path(withr::local_tempdir(), "cache", "nested")
     expect_message(res <- ns$.setCache(d, verbose = TRUE, ask = FALSE),

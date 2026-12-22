@@ -327,11 +327,20 @@
   return(convertTable)
 }
 
+## TRUE if the file should be downloaded. The size is unknown when the server
+## sends no 'Content-Length' (optional in HTTP, and absent from the Broad
+## server's 404 responses); the file is then tried, so that data are never
+## skipped silently and download.file() reports any HTTP error.
 .checkFileSize <- function(dataURL, fileSizeLimit) {
-  fileSize <- httr::HEAD(dataURL)
+  response <- httr::HEAD(dataURL)
   # this should convert file size from byte to MB
-  fileSize <- as.numeric(fileSize$headers$`content-length`)/1e6
+  fileSize <- as.numeric(response[["headers"]][["content-length"]])/1e6
 
+  if (!length(fileSize)) {
+    message(dataURL)
+    message("File size not reported by the server; 'fileSizeLimit' not applied")
+    return(TRUE)
+  }
   if (fileSize > fileSizeLimit) {
     message(dataURL)
     message(paste("File Size: ~"), fileSize, "MB")

@@ -106,6 +106,10 @@ keep their full `SYMBOL|ENTREZID` identifier as the row name; all other
 row names are unchanged. Previously only the first gene was kept.
 * `getFirehoseData(RNAseq2Norm = ...)` with a non-default value (files from
 `mRNAseq_Preprocess`) no longer drops the first gene of the matrix.
+* `getFirehoseData()` no longer fails with "argument is of length zero" when
+the server does not report a file's size. The file is downloaded, with a
+message that `fileSizeLimit` was not applied; if the file does not exist, the
+error now says so.
 * Expression data with a single gene or a single sample are now read
 correctly instead of failing.
 * Missing values written as `null` in array data become `NA` without a
